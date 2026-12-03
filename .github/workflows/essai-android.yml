@@ -40,7 +40,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 30
           arch: x86_64
           profile: pixel_5
           script: |
@@ -52,5 +52,6 @@ jobs:
           name: captures-android
           path: ${{ runner.temp }}/campus-screens/
           if-no-files-found: ignore
+
 
 

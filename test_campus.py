@@ -45,8 +45,11 @@ def launch():
 
 launch()
 locate("Mes cours")
+capture("01-cours.png")
 tap("Ajouter")
-tap("android.widget.EditText", by_class=True)
+locate("Choisis le cours")
+capture("02-ajouter.png")
+tap("Que veux-tu réviser ?")
 adb("shell", "input", "text", "Revoir%sles%sroutes%sAngular")
 adb("shell", "input", "keyevent", "111")
 locate("Revoir les routes Angular")
@@ -68,4 +71,5 @@ tap("Révisions")
 tap("Terminée · rouvrir")
 tap("Cours")
 locate("Révisions à faire : 1")
+
 
