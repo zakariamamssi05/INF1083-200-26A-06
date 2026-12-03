@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: CollegeBoreal/INF1083-200-26A-06
-          ref: ab791050e46f7e46254f0192b5e8aac544b827e6
+          ref: b31a7b35542b98a23651dacb0a5f7032a3cf67c5
           path: cours
           sparse-checkout: 7.Projects/300155462
       - uses: actions/setup-node@v4
