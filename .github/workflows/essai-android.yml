@@ -1,0 +1,49 @@
+name: Essai Android du Carnet de campus
+on: [push]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: CollegeBoreal/INF1083-200-26A-06
+          ref: 1f453ad9c296e7aa747092780afaff599f1e2304
+          path: cours
+          sparse-checkout: 7.Projects/300155462
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Compiler l’application
+        working-directory: cours/7.Projects/300155462/b300155462
+        run: |
+          npm install -g nativescript
+          npm install --no-audit --no-fund
+          ns build android
+          cp "$(find platforms/android -name '*debug.apk' | head -1)" "$RUNNER_TEMP/campus.apk"
+      - name: Activer l’accélération de l’émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_5
+          script: |
+            adb install "$RUNNER_TEMP/campus.apk"
+            python3 test_campus.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captures-android
+          path: ${{ runner.temp }}/campus-screens/
+          if-no-files-found: ignore
