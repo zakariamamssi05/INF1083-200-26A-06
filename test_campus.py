@@ -16,13 +16,21 @@ def locate(label, by_class=False):
     deadline = time.monotonic() + 55
     while time.monotonic() < deadline:
         adb("shell", "uiautomator", "dump", "/sdcard/campus.xml")
-        root = ET.fromstring(adb("shell", "cat", "/sdcard/campus.xml"))
+        try:
+            root = ET.fromstring(adb("shell", "cat", "/sdcard/campus.xml"))
+        except (ET.ParseError, subprocess.CalledProcessError):
+            time.sleep(1)
+            continue
         for node in root.iter("node"):
             attrs = node.attrib
             fields = ["class"] if by_class else ["text", "content-desc"]
             if any(attrs.get(field, "").strip().casefold() == label.casefold() for field in fields):
                 return attrs
         time.sleep(0.5)
+    print(adb("shell", "dumpsys", "activity", "activities").decode(errors="replace")[:4000], flush=True)
+    print(adb("logcat", "-d", "-s", "AndroidRuntime:E", "JS:V", "TNS.Native:E").decode(errors="replace")[-18000:], flush=True)
+    if "root" in locals():
+        print(ET.tostring(root, encoding="unicode")[:14000], flush=True)
     raise RuntimeError(f"Élément introuvable : {label}")
 
 def tap(label, by_class=False):
@@ -60,3 +68,4 @@ tap("Révisions")
 tap("Terminée · rouvrir")
 tap("Cours")
 locate("Révisions à faire : 1")
+
