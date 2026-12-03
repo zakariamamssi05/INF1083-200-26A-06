@@ -33,6 +33,10 @@ jobs:
           echo no | avdmanager create avd --name campus --package "system-images;android-35;google_apis;x86_64" --force
           ns build android
           cp "$(find platforms/android -name '*debug.apk' | head -1)" "$RUNNER_TEMP/campus.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carnet-installable
+          path: ${{ runner.temp }}/campus.apk
       - name: Activer l’accélération de l’émulateur
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
