@@ -28,6 +28,9 @@ jobs:
           npm install -g nativescript@9.1.2
           cp "$GITHUB_WORKSPACE/campus-package-lock.json" package-lock.json
           npm ci --no-audit --no-fund
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          sdkmanager "emulator" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64"
+          echo no | avdmanager create avd --name campus --package "system-images;android-35;google_apis;x86_64" --force
           ns build android
           cp "$(find platforms/android -name '*debug.apk' | head -1)" "$RUNNER_TEMP/campus.apk"
       - name: Activer l’accélération de l’émulateur
@@ -49,4 +52,5 @@ jobs:
           name: captures-android
           path: ${{ runner.temp }}/campus-screens/
           if-no-files-found: ignore
+
 
