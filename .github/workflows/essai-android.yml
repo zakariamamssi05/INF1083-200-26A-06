@@ -24,8 +24,10 @@ jobs:
       - name: Compiler l’application
         working-directory: cours/7.Projects/300155462/b300155462
         run: |
-          npm install -g nativescript
-          npm install --no-audit --no-fund
+          npm install -g npm@10.9.4
+          npm install -g nativescript@9.1.2
+          cp "$GITHUB_WORKSPACE/campus-package-lock.json" package-lock.json
+          npm ci --no-audit --no-fund
           ns build android
           cp "$(find platforms/android -name '*debug.apk' | head -1)" "$RUNNER_TEMP/campus.apk"
       - name: Activer l’accélération de l’émulateur
@@ -47,3 +49,4 @@ jobs:
           name: captures-android
           path: ${{ runner.temp }}/campus-screens/
           if-no-files-found: ignore
+
